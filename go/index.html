@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171714">
+  <meta name="description" content="A free browser-local URL shortener.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c7ff3c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='24' font-family='sans-serif'%3EGO%3C/text%3E%3C/svg%3E">
+  <title>Go — Keith OS</title>
+  <style>
+    :root {
+      --ink: #171714;
+      --paper: #f4f1e8;
+      --lime: #c7ff3c;
+      --blue: #86a8ff;
+      --orange: #ff7657;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(134,168,255,.78) 0 9%, transparent 9.2%),
+        radial-gradient(circle at 12% 80%, rgba(255,118,87,.55) 0 8%, transparent 8.2%),
+        linear-gradient(135deg, #ebe6d8, #f7f4eb);
+    }
+    header {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid var(--ink);
+      background: rgba(250,248,241,.92);
+      padding: 0 24px;
+    }
+    .brand {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: var(--lime);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .scope {
+      margin-left: auto;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: #fff;
+      padding: 8px 11px;
+      font: 800 11px/1 "SFMono-Regular", Consolas, monospace;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+    .panel {
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 8px 8px 0 var(--ink);
+      overflow: hidden;
+    }
+    .panel-title {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      background: var(--blue);
+      padding: 0 14px;
+      font: 800 12px/1 "SFMono-Regular", Consolas, monospace;
+    }
+    .form {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 10px;
+      padding: 16px;
+    }
+    .field {
+      min-width: 0;
+    }
+    label {
+      display: block;
+      margin: 0 0 7px 2px;
+      font: 800 11px/1 "SFMono-Regular", Consolas, monospace;
+    }
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      outline: 0;
+      padding: 0 12px;
+      font: 14px/1 "SFMono-Regular", Consolas, monospace;
+    }
+    input:focus { box-shadow: 4px 4px 0 var(--lime); }
+    button {
+      height: 48px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .create {
+      align-self: end;
+      background: var(--lime);
+    }
+    button:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); }
+    .notice {
+      display: none;
+      margin: 14px 16px 16px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      padding: 12px;
+    }
+    .notice.show { display: flex; align-items: center; gap: 10px; }
+    .notice code {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font: 800 13px/1.4 "SFMono-Regular", Consolas, monospace;
+    }
+    .notice button { width: 88px; height: 38px; }
+    .library {
+      margin-top: 28px;
+    }
+    .library-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .library h2 { margin: 0; font-size: 18px; }
+    .count { color: #66665d; font-size: 12px; }
+    .links { display: grid; gap: 8px; }
+    .link-row {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      background: var(--paper);
+      padding: 10px;
+    }
+    .link-icon {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      border: 1.5px solid var(--ink);
+      border-radius: 9px;
+      background: var(--orange);
+      font-weight: 900;
+    }
+    .link-short {
+      font: 800 14px/1.3 "SFMono-Regular", Consolas, monospace;
+    }
+    .link-target {
+      max-width: 520px;
+      margin-top: 3px;
+      color: #66665d;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .link-actions { display: flex; gap: 6px; }
+    .link-actions button {
+      width: auto;
+      height: 36px;
+      padding: 0 10px;
+    }
+    .empty {
+      border: 1.5px dashed #77776d;
+      border-radius: 12px;
+      padding: 26px;
+      color: #77776d;
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      header { padding: 0 14px; }
+      .scope { display: none; }
+      main { padding: 20px 12px 40px; }
+      .form { grid-template-columns: 1fr; }
+      .create { width: 100%; }
+      .link-row { grid-template-columns: 44px 1fr; }
+      .link-actions { grid-column: 1 / -1; }
+      .link-target { max-width: calc(100vw - 112px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">GO</div>
+    <h1>URL Shortener</h1>
+    <span class="scope">THIS BROWSER</span>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="panel-title">CREATE SHORT LINK</div>
+      <form class="form" id="form">
+        <div class="field">
+          <label for="url">DESTINATION URL</label>
+          <input id="url" type="url" placeholder="https://example.com/page" required>
+        </div>
+        <div class="field">
+          <label for="code">CUSTOM CODE</label>
+          <input id="code" maxlength="24" placeholder="my-link">
+        </div>
+        <button class="create" type="submit">Shorten</button>
+      </form>
+      <div class="notice" id="notice">
+        <code id="shortUrl"></code>
+        <button id="copy">Copy</button>
+      </div>
+    </section>
+
+    <section class="library">
+      <div class="library-head">
+        <h2>Short links</h2>
+        <span class="count" id="count">0 links</span>
+      </div>
+      <div class="links" id="links"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'keith-go-links-v1';
+    const form = document.getElementById('form');
+    const urlInput = document.getElementById('url');
+    const codeInput = document.getElementById('code');
+    const links = document.getElementById('links');
+
+    function getLinks() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function setLinks(value) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    }
+
+    function makeCode() {
+      const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return code;
+    }
+
+    function normalizeUrl(value) {
+      try {
+        const url = new URL(value);
+        if (!['http:', 'https:'].includes(url.protocol)) return null;
+        return url.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function shortUrl(code) {
+      return new URL('/go/' + encodeURIComponent(code) + '/', location.origin).href;
+    }
+
+    function render() {
+      const entries = getLinks().sort((a, b) => b.created - a.created);
+      document.getElementById('count').textContent =
+        entries.length + (entries.length === 1 ? ' link' : ' links');
+
+      if (!entries.length) {
+        links.innerHTML = '<div class="empty">No short links yet.</div>';
+        return;
+      }
+
+      links.innerHTML = '';
+      entries.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'link-row';
+        row.innerHTML =
+          '<div class="link-icon">↗</div>' +
+          '<div><div class="link-short"></div><div class="link-target"></div></div>' +
+          '<div class="link-actions"><button class="open">Open</button><button class="delete">Delete</button></div>';
+        row.querySelector('.link-short').textContent = '/go/' + entry.code;
+        row.querySelector('.link-target').textContent = entry.url;
+        row.querySelector('.open').addEventListener('click', () => location.href = shortUrl(entry.code));
+        row.querySelector('.delete').addEventListener('click', () => {
+          setLinks(getLinks().filter(item => item.code !== entry.code));
+          render();
+        });
+        links.appendChild(row);
+      });
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const url = normalizeUrl(urlInput.value.trim());
+      if (!url) {
+        urlInput.setCustomValidity('Enter a valid http or https URL.');
+        urlInput.reportValidity();
+        return;
+      }
+
+      let code = codeInput.value.trim();
+      const entries = getLinks();
+      if (code && !/^[A-Za-z0-9_-]+$/.test(code)) {
+        codeInput.setCustomValidity('Use only letters, numbers, hyphens, or underscores.');
+        codeInput.reportValidity();
+        return;
+      }
+      if (!code) {
+        do { code = makeCode(); } while (entries.some(item => item.code === code));
+      } else if (entries.some(item => item.code === code)) {
+        codeInput.setCustomValidity('That code is already in use.');
+        codeInput.reportValidity();
+        return;
+      }
+
+      entries.push({ code, url, created: Date.now() });
+      setLinks(entries);
+      urlInput.value = '';
+      codeInput.value = '';
+      document.getElementById('shortUrl').textContent = shortUrl(code);
+      document.getElementById('notice').classList.add('show');
+      render();
+    });
+
+    urlInput.addEventListener('input', () => urlInput.setCustomValidity(''));
+    codeInput.addEventListener('input', () => codeInput.setCustomValidity(''));
+    document.getElementById('copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('shortUrl').textContent);
+      const copy = document.getElementById('copy');
+      copy.textContent = 'Copied';
+      setTimeout(() => copy.textContent = 'Copy', 1200);
+    });
+
+    const path = location.pathname.match(/^\/go\/([^/]+)\/?$/);
+    if (path) {
+      const code = decodeURIComponent(path[1]);
+      const entry = getLinks().find(item => item.code === code);
+      if (entry) {
+        document.body.innerHTML = '<main style="padding:40px;font-family:monospace">Redirecting...</main>';
+        location.replace(entry.url);
+      } else {
+        document.querySelector('.panel').innerHTML =
+          '<div class="panel-title">SHORT LINK NOT FOUND</div>' +
+          '<div style="padding:24px">This code is not stored in this browser. <a href="/go/">Create or manage links</a>.</div>';
+      }
+    } else {
+      render();
+    }
+  </script>
+</body>
+</html>

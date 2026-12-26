@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirect — Keith OS</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #f4f1e8;
+      color: #171714;
+      font: 800 16px/1.4 "SFMono-Regular", Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="message">Resolving short link...</div>
+  <script>
+    const match = location.pathname.match(/^\/go\/([^/]+)\/?$/);
+    if (match) {
+      const code = decodeURIComponent(match[1]);
+      let links = [];
+      try { links = JSON.parse(localStorage.getItem('keith-go-links-v1') || '[]'); }
+      catch {}
+      const entry = links.find(item => item.code === code);
+      if (entry) {
+        location.replace(entry.url);
+      } else {
+        document.getElementById('message').innerHTML =
+          'Short link not found in this browser.<br><a href="/go/">Create or manage links</a>';
+      }
+    } else {
+      document.getElementById('message').innerHTML =
+        'Page not found.<br><a href="/">Return to Keith OS</a>';
+    }
+  </script>
+</body>
+</html>
