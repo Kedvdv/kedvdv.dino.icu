@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171714">
+  <meta name="description" content="Welcome. Open Google to continue browsing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c7ff3c'/%3E%3Cpath d='M18 45 45 18M25 18h20v20' fill='none' stroke='%23171714' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Welcome — kedvdv.dino.icu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #171714;
+      background: #f4f1e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(199, 255, 60, .45), transparent 28rem),
+        #f4f1e8;
+    }
+
+    main {
+      width: min(100%, 520px);
+      border: 2px solid #171714;
+      border-radius: 22px;
+      background: #fffdf7;
+      padding: clamp(24px, 7vw, 48px);
+      box-shadow: 9px 9px 0 #171714;
+      text-align: center;
+    }
+
+    .mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 22px;
+      border: 2px solid #171714;
+      border-radius: 17px;
+      background: #c7ff3c;
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 8vw, 48px);
+      line-height: 1;
+      letter-spacing: -.06em;
+    }
+
+    p {
+      margin: 15px 0 28px;
+      color: #55554d;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .go {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 2px solid #171714;
+      border-radius: 13px;
+      background: #c7ff3c;
+      color: #171714;
+      padding: 12px 18px;
+      font-size: 17px;
+      font-weight: 850;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    .go:hover, .go:focus-visible {
+      background: #b8ef2d;
+      outline: 3px solid #86a8ff;
+      outline-offset: 3px;
+    }
+
+    .domain {
+      margin: 24px 0 0;
+      font: 700 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">↗</div>
+    <h1>You're connected.</h1>
+    <p>Welcome! Tap below to open Google and continue browsing.</p>
+    <a class="go" href="https://www.google.com/">Go to Google <span aria-hidden="true">→</span></a>
+    <p class="domain">kedvdv.dino.icu</p>
+  </main>
+</body>
+</html>
